@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Last Price</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7ec;--card:#fff;--ink:#1d1a16;--mute:#6e6256;--sun:#f28c28;--deep:#b8540f;--teal:#0f7d73;--red:#d23f3f;--line:#efdcc6;--soft:#fde9d2;--hero:#f28c28;--heroInk:#2a1606}
+@media (prefers-color-scheme:dark){:root{--bg:#17120d;--card:#241c15;--ink:#f6eee4;--mute:#b3a595;--sun:#f59e47;--deep:#f7b071;--teal:#3cc2b3;--red:#ff7b7b;--line:#3a2e22;--soft:#2d2219;--hero:#7a3d0c;--heroInk:#fff1e0}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:clip}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.disp{font-family:"Baloo 2",system-ui,sans-serif}
+#app{max-width:620px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* home */
+.hero{background:var(--hero);color:var(--heroInk);padding-top:calc(22px + env(safe-area-inset-top,0px));padding-bottom:22px;border-radius:0 0 28px 28px}
+.hero h1{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:clamp(40px,11vw,56px);line-height:1;margin:0;letter-spacing:-1px}
+.hero p{margin:8px 0 16px;font-size:16px;max-width:30em}
+.crowd{display:flex;gap:6px;align-items:flex-end}
+.crowd svg{width:25%;max-width:110px;height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12))}
+.scenes{display:grid;gap:12px;padding-top:18px}
+.scene{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 0 var(--line)}
+.scene:active{transform:translateY(1px)}
+.scene svg{width:72px;height:72px}
+.scene b{font-family:"Baloo 2",system-ui,sans-serif;font-size:21px;line-height:1.1;display:block}
+.scene .t{color:var(--mute);font-size:14px;display:block;margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border-radius:99px;padding:2px 9px;background:var(--soft);color:var(--ink)}
+.chip.ask{background:var(--sun);color:#2a1606;font-weight:700}
+.chip.best{background:transparent;border:1px solid var(--line)}
+.how{margin:18px 0 10px;background:var(--soft);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.how ol{margin:6px 0 0;padding-left:20px}
+.note{font-size:13px;color:var(--mute);margin:0 0 24px}
+
+/* game */
+.top{display:flex;align-items:center;gap:10px;padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:8px}
+.back{background:none;border:0;color:var(--mute);font-size:14px;padding:8px 0;min-height:44px}
+.top .ttl{font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:18px;margin-left:auto}
+.pips{display:flex;gap:3px;margin-left:8px}
+.pips i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.pips i.on{background:var(--sun)}
+.shop{position:relative;height:clamp(300px,46vh,380px);border-radius:24px;overflow:hidden;background:#d9d4cc;box-shadow:0 3px 0 var(--line)}
+.shop>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.seller{position:absolute;left:10px;bottom:46px;width:clamp(112px,32vw,140px)}
+.seller svg{width:100%;height:auto;display:block;filter:drop-shadow(0 6px 0 rgba(0,0,0,.18))}
+.seller .nm{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#1d1a16;color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.bubble{position:absolute;left:clamp(120px,36vw,160px);right:10px;top:96px;background:#fff;color:#1d1a16;border-radius:18px;padding:10px 13px;font-size:15px;line-height:1.38;box-shadow:0 3px 0 rgba(0,0,0,.15);max-height:calc(100% - 160px);overflow-y:auto}
+.bubble::before{content:"";position:absolute;left:-9px;bottom:22px;border:9px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .tl{font-style:italic;font-size:12.5px;color:#7a6a5a;margin-bottom:3px}
+.bubble .tl:empty{display:none}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7a6a5a;margin-right:4px;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes bl{50%{opacity:.25}}
+.sign{position:absolute;right:10px;top:10px;background:#1d1a16;color:#fff;border-radius:14px;padding:6px 12px;text-align:right;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.sign small{display:block;font-size:11px;opacity:.75}
+.sign b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:clamp(22px,6.5vw,28px);line-height:1.05;color:#ffb15c;font-variant-numeric:tabular-nums}
+.sign span{display:block;font-size:11.5px;color:#7fe0d4}
+.sign span:empty{display:none}
+.pat{position:absolute;left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;background:rgba(29,26,22,.82);color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px}
+.pat .bar{height:9px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.pat .bar span{display:block;height:100%;border-radius:99px;transition:width .5s ease,background .5s}
+.pat b{font-variant-numeric:tabular-nums}
+.toast{position:absolute;right:10px;bottom:54px;max-width:58%;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:800;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.toast.bad{background:#ffe1dc;color:#b3261e}.toast.good{background:#d7f3ee;color:#0b6158}
+.toast:empty{display:none}
+.you{margin-top:8px;align-self:flex-end;max-width:88%;margin-left:auto;background:var(--sun);color:#2a1606;border-radius:16px 16px 6px 16px;padding:7px 12px;font-size:14px}
+.you:empty{display:none}
+.coach{margin-top:8px;background:var(--soft);border:1.5px dashed var(--sun);border-radius:14px;padding:8px 12px;font-size:14px}
+.coach em{display:block;font-style:normal;color:var(--mute);margin-top:3px}
+.coach:empty{display:none}
+.handl{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 6px;font-size:13px;color:var(--mute)}
+.handl .low{color:var(--red);font-weight:800}
+.motive{position:absolute;left:10px;top:10px;background:rgba(29,26,22,.82);color:#ffd28f;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:800;letter-spacing:.2px}
+.motive.on{background:#0f7d73;color:#fff}
+.opp{margin-top:8px;background:#ffd84d;color:#2a1606;border-radius:14px;padding:8px 12px;font-size:14px;font-weight:700;box-shadow:0 3px 0 #e0b400}
+.opp b{display:block;font-size:11px;letter-spacing:.3px}
+.opp:empty{display:none}
+.lvl{font-size:12px;font-weight:800;border-radius:99px;padding:2px 9px;color:#fff;margin-left:8px}
+.lvl.Easy{background:var(--teal)}.lvl.Medium{background:#d9861f}.lvl.Hard{background:var(--red)}
+.chip.Easy{background:var(--teal);color:#fff;font-weight:700}.chip.Medium{background:#d9861f;color:#fff;font-weight:700}.chip.Hard{background:var(--red);color:#fff;font-weight:700}
+.dn{display:block;font-size:12.5px;color:var(--mute);margin-top:5px}
+.sub2{font-size:13px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}.pat .bar span{transition:none}}
+.handl b{font-family:"Baloo 2",system-ui,sans-serif;font-size:17px;color:var(--ink)}
+.box{margin-top:8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.go{border:0;border-radius:14px;padding:0 20px;min-height:52px;font-weight:800;white-space:nowrap;background:var(--sun);color:#2a1606;font-size:16px}
+textarea{resize:none;width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:11px 12px;font-size:16px;min-height:44px;max-height:100px}
+.acts{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin-top:12px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:14px;min-height:48px;padding:6px 8px;font-size:14px;font-weight:600}
+.btn.ok{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:800}
+.btn.hint{border-color:var(--sun);color:var(--deep)}
+.btn.warn{border-color:var(--red);color:var(--red)}
+button:disabled,textarea:disabled,input:disabled{opacity:.45;cursor:default}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.err:empty{display:none}
+
+/* result */
+.res{padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:28px}
+.res .face{display:flex;align-items:center;gap:14px}
+.res .face svg{width:92px;height:92px;flex:none}
+.big{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:76px;line-height:.9;color:var(--deep)}
+.big small{font-size:24px;color:var(--mute)}
+.stars{font-size:30px;letter-spacing:4px;color:var(--sun);margin-top:4px}
+.stars .off{color:var(--line)}
+.res h2{font-family:"Baloo 2",system-ui,sans-serif;font-size:24px;line-height:1.15;margin:14px 0 2px}
+.pb{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:var(--teal);color:#fff;border-radius:99px;padding:3px 10px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:16px 0}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.badge b{display:block;font-family:"Baloo 2",system-ui,sans-serif;font-size:17px;color:var(--deep)}
+.badge span{font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:10px 0}
+.card h3{margin:0 0 6px;font-size:13px;color:var(--mute);font-weight:700}
+.card ul{margin:0;padding-left:18px}
+.bd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.bd span:nth-child(even){text-align:right;font-variant-numeric:tabular-nums}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+const MAX_TURNS = 8, HINT_COST = 5;
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const fmt = n => "Rs " + Number(n).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let scenes = [], G = null;
+
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong");
+  return j;
+}
+
+/* ---------- seller portraits ---------- */
+const MOODS = { happy: { brow: -3, mouth: 8, ring: "var(--teal)" }, neutral: { brow: 0, mouth: 0, ring: "var(--sun)" }, annoyed: { brow: 4, mouth: -5, ring: "#e5772e" }, furious: { brow: 8, mouth: -9, ring: "var(--red)" } };
+function face(look, mood) {
+  const m = MOODS[mood] || MOODS.neutral, L = look || {};
+  const acc = {
+    tie: '<path d="M50 74 L45 80 L50 98 L55 80 Z" fill="#c9302c"/><path d="M46 72 h8 l-2 4 h-4z" fill="#a52622"/>',
+    camera: '<rect x="38" y="80" width="24" height="15" rx="3" fill="#222"/><circle cx="50" cy="87.5" r="5" fill="#555"/><circle cx="50" cy="87.5" r="2.5" fill="#9ad"/><path d="M30 70 L40 82 M70 70 L60 82" stroke="#222" stroke-width="2"/>',
+    headband: '<rect x="27" y="29" width="46" height="7" rx="3" fill="#fff"/><rect x="27" y="31" width="46" height="3" fill="#d23f3f"/>',
+    glasses: '<circle cx="41" cy="45" r="6" fill="none" stroke="#333" stroke-width="2"/><circle cx="59" cy="45" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M47 45 h6" stroke="#333" stroke-width="2"/><path d="M41 58 q9 -4 18 0" stroke="' + (L.hair || "#888") + '" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
+  }[L.acc] || "";
+  const hair = L.acc === "glasses"
+    ? '<path d="M28 38 q2 -14 22 -15 q20 1 22 15 q-4 -7 -8 -8 q-14 -6 -28 0 q-5 2 -8 8z" fill="' + L.hair + '"/>'
+    : '<path d="M26 42 q-1 -22 24 -22 q25 0 24 22 q-3 -9 -10 -11 q-14 -5 -28 0 q-7 2 -10 11z" fill="' + (L.hair || "#222") + '"/>';
+  const b = m.brow, mo = m.mouth;
+  return '<svg viewBox="0 0 100 100" role="img" aria-label="' + esc(mood) + ' seller">' +
+    '<circle cx="50" cy="50" r="48" fill="var(--soft)" stroke="' + m.ring + '" stroke-width="3"/>' +
+    '<clipPath id="cp' + (L.acc || "x") + mood + '"><circle cx="50" cy="50" r="46"/></clipPath><g clip-path="url(#cp' + (L.acc || "x") + mood + ')">' +
+    '<ellipse cx="50" cy="96" rx="34" ry="24" fill="' + (L.shirt || "#456") + '"/>' +
+    '<rect x="44" y="62" width="12" height="12" fill="' + (L.skin || "#c68642") + '"/>' +
+    '<circle cx="26.5" cy="46" r="4.5" fill="' + L.skin + '"/><circle cx="73.5" cy="46" r="4.5" fill="' + L.skin + '"/>' +
+    '<ellipse cx="50" cy="45" rx="23" ry="25" fill="' + (L.skin || "#c68642") + '"/>' + hair +
+    '<path d="M35 ' + (38 - b / 2) + ' L46 ' + (38 + b / 2) + ' M65 ' + (38 - b / 2) + ' L54 ' + (38 + b / 2) + '" stroke="#2b1a10" stroke-width="2.6" stroke-linecap="round"/>' +
+    '<circle cx="41" cy="45" r="2.6" fill="#2b1a10"/><circle cx="59" cy="45" r="2.6" fill="#2b1a10"/>' +
+    (mood === "furious" ? '<circle cx="35" cy="54" r="4.5" fill="#e04848" opacity=".35"/><circle cx="65" cy="54" r="4.5" fill="#e04848" opacity=".35"/>' : "") +
+    '<path d="M41 ' + (60 - mo / 3) + ' Q50 ' + (60 + mo) + ' 59 ' + (60 - mo / 3) + '" stroke="#2b1a10" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+    acc + '</g></svg>';
+}
+const moodOf = p => p >= 70 ? "happy" : p >= 40 ? "neutral" : p >= 15 ? "annoyed" : "furious";
+const barColor = p => p >= 70 ? "var(--teal)" : p >= 40 ? "var(--sun)" : p >= 15 ? "#e5772e" : "var(--red)";
+
+/* ---------- personal best ---------- */
+const getBest = id => { try { return Number(localStorage.getItem("lp_best_" + id)) || 0; } catch (e) { return 0; } };
+const setBest = (id, v) => { try { localStorage.setItem("lp_best_" + id, String(v)); } catch (e) {} };
+
+/* ---------- home ---------- */
+async function home() {
+  G = null; app.className = "";
+  app.innerHTML = `<header class="hero pad"><h1>The Last Price</h1>
+    <p>Every seller has a secret lowest price and a hidden motive. Eight messages. Read them, find it, and talk your way down.</p>
+    <div class="crowd" id="crowd"></div></header>
+    <main class="pad"><div class="scenes" id="list"><p class="note">Loading sellers…</p></div>
+    <div class="how"><b>How to play</b><ol><li>Pick a seller: Easy, Medium or Hard. You get eight messages to close the deal.</li><li>Every seller has a hidden motive. Ask smart questions and spot the clues. Find it, and the price really moves. Until then, it barely budges.</li><li>Your score counts the price, the motive, your rapport and your craft: creative offers, good questions and smart framing. Lowball or be rude and they will throw you out.</li></ol></div>
+    <p class="note" id="note" hidden></p></main>`;
+  if (window.TEST_NOTE) { const n = $("#note"); n.textContent = window.TEST_NOTE; n.hidden = false; }
+  try {
+    if (!scenes.length) { const rank = { Easy: 0, Medium: 1, Hard: 2 }; scenes = (await api("scenes")).scenes.sort((a, b) => (rank[a.difficulty] ?? 1) - (rank[b.difficulty] ?? 1)); }
+    $("#crowd").innerHTML = scenes.map(s => face(s.look, "happy")).join("");
+    $("#list").innerHTML = scenes.map(s => {
+      const best = getBest(s.id);
+      return `<button class="scene" data-id="${esc(s.id)}">${face(s.look, "neutral")}<div><b>${esc(s.title)}</b><span class="t">${esc(s.tagline)}</span>
+        <span class="chips"><span class="chip ${esc(s.difficulty)}">${esc(s.difficulty)}</span><span class="chip ask">${fmt(s.opening)}${esc(s.unit)}</span>${best ? `<span class="chip best">Best ${best}</span>` : ""}</span><span class="dn">${esc(s.diffNote || "")}</span></div></button>`;
+    }).join("");
+    document.querySelectorAll(".scene").forEach(b => b.onclick = () => start(b.dataset.id));
+  } catch (e) { $("#list").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- game ---------- */
+const BG = {
+  car: '<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gc1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dfe7ee"/><stop offset="1" stop-color="#c3cfda"/></linearGradient><linearGradient id="gc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb7cc"/><stop offset="1" stop-color="#e9f0f5"/></linearGradient></defs><rect width="400" height="300" fill="url(#gc1)"/><rect x="150" y="30" width="230" height="140" rx="6" fill="url(#gc2)"/><path d="M160 170 v-40 h20 v-30 h25 v70 M215 170 v-55 h30 v55 M255 170 v-75 h22 v75 M290 170 v-45 h35 v45 M335 170 v-60 h30 v60" fill="#86a1b8"/><path d="M150 100 h230 M265 30 v140" stroke="#fff" stroke-width="5"/><rect y="200" width="400" height="100" fill="#d7d2ca"/><ellipse cx="270" cy="268" rx="120" ry="14" fill="#000" opacity=".12"/><path d="M175 255 q8 -45 60 -50 l30 -28 q20 -14 60 -10 q40 4 58 38 l15 6 q10 6 8 30 q-2 14 -12 14 h-210 q-10 0 -9 0z" fill="#c9302c"/><path d="M262 182 q18 -10 52 -6 q30 4 44 30 h-108z" fill="#bfe3f2"/><path d="M175 240 h228" stroke="#a52622" stroke-width="4"/><circle cx="220" cy="262" r="20" fill="#222"/><circle cx="220" cy="262" r="8" fill="#bbb"/><circle cx="350" cy="262" r="20" fill="#222"/><circle cx="350" cy="262" r="8" fill="#bbb"/><circle cx="80" cy="0" r="70" fill="#fff" opacity=".25"/><circle cx="330" cy="0" r="60" fill="#fff" opacity=".2"/></svg>',
+  wedding: '<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gw1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d7dd"/><stop offset="1" stop-color="#ebb9c4"/></linearGradient></defs><rect width="400" height="300" fill="#5a2a44"/><path d="M120 0 h250 v240 q-125 25 -250 0z" fill="url(#gw1)"/><path d="M110 6 q35 22 70 0 q35 22 70 0 q35 22 70 0 q35 22 70 0" stroke="#f2a900" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="1 13"/><g fill="#ffe9a8">' + Array.from({ length: 14 }, (_, i) => '<circle cx="' + (130 + i * 18) + '" cy="' + (40 + (i % 2) * 8) + '" r="3"/>').join("") + '</g><rect x="20" y="60" width="64" height="70" rx="6" fill="#fff" opacity=".92"/><path d="M52 130 v120 M30 250 l22 -40 l22 40" stroke="#2b2b2b" stroke-width="5" fill="none"/><rect x="330" y="200" width="44" height="30" rx="5" fill="#222"/><circle cx="352" cy="215" r="10" fill="#444"/><circle cx="352" cy="215" r="5" fill="#9ad"/><path d="M340 230 l-12 40 M352 230 v40 M364 230 l12 40" stroke="#2b2b2b" stroke-width="4"/><rect y="262" width="400" height="38" fill="#3e1c30"/></svg>',
+  gym: '<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#2f3438"/><rect x="0" y="40" width="400" height="10" fill="#d23f3f"/><rect x="150" y="70" width="230" height="130" rx="4" fill="#8fa3ad" opacity=".55"/><path d="M170 80 l40 110 M230 80 l40 110 M300 80 l40 110" stroke="#fff" stroke-width="6" opacity=".18"/><rect x="150" y="205" width="230" height="10" rx="4" fill="#555"/>' + [175, 215, 255, 295, 335].map((x, i) => '<g><rect x="' + (x - 14) + '" y="188" width="28" height="6" rx="3" fill="#888"/><rect x="' + (x - 18) + '" y="180" width="8" height="22" rx="3" fill="#111"/><rect x="' + (x + 10) + '" y="180" width="8" height="22" rx="3" fill="#111"/></g>').join("") + '<rect y="235" width="400" height="65" fill="#1c1f22"/><path d="M0 250 h400 M0 275 h400" stroke="#2b3035" stroke-width="3"/><text x="200" y="34" text-anchor="middle" font-family="Arial Black,Arial" font-weight="900" font-size="22" fill="#fff" opacity=".85" letter-spacing="6">NO PAIN NO GAIN</text></svg>',
+  landlord: '<svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" fill="#e9dcc3"/><rect y="0" width="400" height="20" fill="#d7c7a8"/><rect x="250" y="60" width="110" height="185" rx="4" fill="#7a4b2a"/><rect x="262" y="74" width="86" height="76" rx="3" fill="#8d5a35"/><rect x="262" y="160" width="86" height="76" rx="3" fill="#8d5a35"/><circle cx="342" cy="160" r="5" fill="#e0b84a"/><rect x="292" y="40" width="26" height="14" rx="2" fill="#fff"/><text x="305" y="51" text-anchor="middle" font-family="Arial" font-weight="700" font-size="10" fill="#333">2B</text><rect x="130" y="70" width="90" height="80" rx="4" fill="#bfe0ee"/><path d="M175 70 v80 M130 110 h90" stroke="#fff" stroke-width="5"/><path d="M122 64 q20 50 10 96 h-12z M228 64 q-20 50 -10 96 h12z" fill="#b8584a"/><rect y="245" width="400" height="55" fill="#b89b72"/><path d="M0 262 h400" stroke="#a5875f" stroke-width="3"/><rect x="190" y="215" width="30" height="32" rx="4" fill="#c06a3c"/><path d="M205 215 q-22 -30 -6 -52 q6 22 6 52 q2 -36 20 -48 q-6 26 -20 48" fill="#4e8a3e"/></svg>'
+};
+async function start(id) {
+  const sc = scenes.find(s => s.id === id);
+  let token;
+  try { token = (await api("start", { sceneId: id })).token; }
+  catch (e) { const l = $("#list"); if (l) l.insertAdjacentHTML("afterbegin", `<p class="err">${esc(e.message)}</p>`); return; }
+  G = { sc, token, history: [{ role: "seller", text: sc.openingLine }], offer: sc.opening, turns: 0, used: [], busy: false, over: false, patience: sc.startRapport || 70, minPat: sc.startRapport || 70, motiveFound: false };
+  app.className = "game";
+  app.innerHTML = `<div class="top pad"><button class="back" id="back">← Sellers</button><span class="ttl">${esc(sc.title)}</span><span class="lvl ${esc(sc.difficulty)}">${esc(sc.difficulty)}</span><span class="pips" id="pips" aria-label="Messages used"></span></div>
+    <div class="pad"><div class="shop">${BG[sc.id] || ""}
+      <div class="sign"><small>Their price${esc(sc.unit)}</small><b id="pr"></b><span id="sv"></span></div>
+      <div class="motive" id="motive">Hidden motive: ???</div>
+      <div class="toast" id="toast" role="status"></div>
+      <div class="bubble" id="bubble" aria-live="polite"><div class="tl" id="tell"></div><div id="say"></div></div>
+      <div class="seller"><div id="face"></div><span class="nm">${esc(sc.seller)}</span></div>
+      <div class="pat"><span id="mood">Rapport</span><div class="bar"><span id="bar"></span></div><b id="patn"></b></div>
+    </div>
+    <div class="opp" id="opp" role="status"></div><div class="you" id="you"></div><div class="coach" id="coach"></div>
+    <div class="handl"><b>Your line</b><span id="rleft"></span></div>
+    <div class="box"><textarea id="msg" rows="2" maxlength="500" placeholder="Ask, argue, offer. Find what they really need…"></textarea><button class="go" id="send">Send</button></div>
+    <div class="err" id="err"></div>
+    <div class="acts"><button class="btn hint" id="hint">Hint −${HINT_COST}</button><button class="btn ok" id="accept"></button><button class="btn warn" id="walk">Walk away</button></div></div>`;
+  $("#say").textContent = sc.openingLine;
+  $("#tell").textContent = sc.openingTell ? "*" + sc.openingTell + "*" : "";
+  $("#back").onclick = () => twoTap($("#back"), "Leave deal?", () => home(), G.turns > 0 && !G.over);
+  $("#send").onclick = () => send($("#msg").value);
+  $("#msg").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("#msg").value); } });
+  $("#hint").onclick = getHint;
+  $("#accept").onclick = () => finish("deal");
+  $("#walk").onclick = () => twoTap($("#walk"), "Sure? Score 0", () => finish("walk"), true);
+  refresh();
+}
+function twoTap(btn, ask, go, needed) {
+  if (!needed) return go();
+  if (btn.dataset.armed) { delete btn.dataset.armed; return go(); }
+  const old = btn.textContent; btn.dataset.armed = "1"; btn.textContent = ask;
+  setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = old; } }, 3000);
+}
+let toastT;
+function toast(text, kind) { const t = $("#toast"); t.className = "toast " + kind; t.textContent = text; clearTimeout(toastT); toastT = setTimeout(() => { if (t.isConnected) t.textContent = ""; }, 3500); }
+function setBusy(b) {
+  G.busy = b;
+  const out = G.turns >= MAX_TURNS;
+  ["hint", "accept", "walk"].forEach(i => { const el = $("#" + i); if (el) el.disabled = b || G.over; });
+  ["send", "msg"].forEach(i => { const el = $("#" + i); if (el) el.disabled = b || G.over || out; });
+  if (b) { $("#tell").textContent = ""; $("#say").innerHTML = '<span class="typing" aria-label="thinking"><i></i><i></i><i></i></span>'; }
+}
+function refresh() {
+  const sc = G.sc, p = G.patience, mood = moodOf(p);
+  $("#face").innerHTML = face(sc.look, mood);
+  $("#mood").textContent = "Rapport · " + mood;
+  $("#patn").textContent = p;
+  const bar = $("#bar"); bar.style.width = p + "%"; bar.style.background = barColor(p);
+  $("#pr").textContent = fmt(G.offer);
+  const saved = sc.opening - G.offer;
+  $("#sv").textContent = saved > 0 ? "Saved " + fmt(saved) + " (" + (saved / sc.opening * 100).toFixed(1) + "%)" : "";
+  $("#accept").textContent = "Accept " + fmt(G.offer);
+  $("#pips").innerHTML = Array.from({ length: MAX_TURNS }, (_, i) => `<i class="${i < G.turns ? "on" : ""}"></i>`).join("");
+  const left = MAX_TURNS - G.turns;
+  $("#rleft").textContent = left > 0 ? left + (left === 1 ? " message left" : " messages left") : "Out of messages: accept or walk away";
+  $("#rleft").className = left <= 2 ? "low" : "";
+  const m = $("#motive"); m.textContent = G.motiveFound ? "Motive found!" : "Hidden motive: ???"; m.className = "motive" + (G.motiveFound ? " on" : "");
+  if (left <= 0) { $("#msg").disabled = true; $("#send").disabled = true; $("#msg").placeholder = "Out of messages. Accept or walk away."; }
+}
+const FX = { motive: ["You found the hidden motive! Rapport +20", "good"], lowball: ["Insulting lowball! Rapport −20", "bad"], rude: ["Too rude! Rapport −35", "bad"], gave: ["They liked that offer. Rapport +12", "good"], curious: ["Good question. Rapport +5", "good"] };
+async function send(text) {
+  const msg = String(text || "").trim();
+  if (!msg || G.busy || G.over || G.turns >= MAX_TURNS) return;
+  $("#msg").value = ""; $("#err").textContent = ""; $("#coach").textContent = ""; $("#opp").textContent = "";
+  $("#you").textContent = "You: " + msg;
+  G.turns++; setBusy(true);
+  const lastSay = G.history[G.history.length - 1].text;
+  try {
+    const r = await api("chat", { sceneId: G.sc.id, token: G.token, history: G.history, message: msg, prevOffer: G.offer, turn: G.turns, patience: G.patience, motiveFound: G.motiveFound });
+    G.history.push({ role: "player", text: msg }, { role: "seller", text: r.reply });
+    G.offer = r.offer;
+    if (r.motiveFound) G.motiveFound = true;
+    if (Number.isFinite(r.patience)) { G.patience = r.patience; G.minPat = Math.min(G.minPat, r.patience); }
+    setBusy(false);
+    $("#tell").textContent = r.tell ? "*" + r.tell + "*" : "";
+    $("#say").textContent = r.reply;
+    if (r.opportunity && !G.motiveFound) { const o = $("#opp"); o.textContent = ""; const b = document.createElement("b"); b.textContent = "OPPORTUNITY"; o.append(b, r.opportunity); }
+    const n = ["motive", "rude", "lowball", "gave", "curious"].filter(k => (r.notes || []).includes(k)); if (n.length) toast(FX[n[0]][0], FX[n[0]][1]);
+    refresh();
+    if (r.status === "deal") return finish("deal");
+    if (r.status === "walkaway") return finish("walkaway");
+    $("#msg").focus();
+  } catch (e) { G.turns--; setBusy(false); $("#say").textContent = lastSay; $("#err").textContent = e.message; $("#msg").value = msg; refresh(); }
+}
+async function getHint() {
+  if (G.busy || G.over) return;
+  $("#err").textContent = ""; $("#hint").disabled = true;
+  try {
+    const r = await api("hint", { sceneId: G.sc.id, history: G.history, used: G.used });
+    $("#hint").disabled = false;
+    const c = $("#coach"); c.textContent = "";
+    const t = document.createElement("div"); t.textContent = r.none ? r.text : "Coach: " + r.text; c.appendChild(t);
+    if (!r.none) { G.used.push(r.index); if (r.nudge) { const em = document.createElement("em"); em.textContent = r.nudge; c.appendChild(em); } }
+  } catch (e) { $("#hint").disabled = false; $("#err").textContent = e.message; }
+}
+async function finish(outcome) {
+  if (G.over) return;
+  G.over = true; setBusy(true);
+  const o = outcome === "deal" ? "deal" : "nodeal";
+  try {
+    const r = await api("debrief", { sceneId: G.sc.id, token: G.token, history: G.history, outcome: o, finalPrice: G.offer, turns: G.turns, hintsUsed: G.used.length, motiveFound: G.motiveFound, rapport: G.patience });
+    result(o, outcome, r);
+  } catch (e) { G.over = false; setBusy(false); $("#say").textContent = G.history[G.history.length - 1].text; $("#err").textContent = e.message; }
+}
+
+/* ---------- result ---------- */
+function badges(o, raw, r) {
+  const b = [];
+  if (r.score >= 80) b.push(["Shark", "Scored 80 or more"]);
+  if (o === "deal" && G.used.length === 0) b.push(["Solo", "No hints used"]);
+  if (o === "deal" && G.turns <= 4) b.push(["Quick closer", "Deal in 4 messages or fewer"]);
+  if (o === "deal" && G.minPat >= 50) b.push(["Charmer", "Kept the rapport strong all game"]);
+  if (G.motiveFound) b.push(["Mind reader", "Found the hidden motive"]);
+  if (r.craft && r.craft.creativity >= 8) b.push(["Deal architect", "Built creative offers, not just lower numbers"]);
+  if (raw === "walkaway") b.push(["Shown the door", "The rapport ran out"]);
+  return b;
+}
+function result(o, raw, r) {
+  app.className = "";
+  const c = r.coach || {}, sc = G.sc;
+  const stars = r.score >= 80 ? 3 : r.score >= 55 ? 2 : r.score >= 25 ? 1 : 0;
+  const prevBest = getBest(sc.id), isBest = r.score > prevBest;
+  if (isBest) setBest(sc.id, r.score);
+  const title = o === "deal" ? "Deal at " + fmt(G.offer) + sc.unit : raw === "walkaway" ? sc.seller + " showed you the door" : "You walked away";
+  const endMood = o === "deal" ? (G.patience >= 40 ? "happy" : "neutral") : "furious";
+  const bs = badges(o, raw, r);
+  app.innerHTML = `<div class="res pad">
+    <div class="face">${face(sc.look, endMood)}<div><div class="big">${r.score}<small> /100</small></div>
+      <div class="stars" aria-label="${stars} of 3 stars">${"★".repeat(stars)}<span class="off">${"★".repeat(3 - stars)}</span></div></div></div>
+    <h2>${esc(title)}</h2>
+    <div class="note" style="margin:0">${o === "deal" ? `You saved ${fmt(r.saved)} off the opening ask. ` : ""}The secret lowest price this game was <b>${fmt(r.floorReveal)}</b>.</div>
+    ${isBest && r.score > 0 ? `<span class="pb">New personal best</span>` : prevBest ? `<span class="chip best">Your best: ${prevBest}</span>` : ""}
+    ${bs.length ? `<div class="badges">${bs.map(x => `<div class="badge"><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div>`).join("")}</div>` : ""}
+    ${r.motiveReveal ? `<div class="card"><h3>${G.motiveFound ? "You found the secret" : "The secret you missed"}</h3>${esc(r.motiveReveal)}</div>` : ""}
+    <div class="card"><h3>Score</h3><div class="bd"><span>Price, versus the secret lowest price</span><span>${r.price} / 50</span><span>Found the hidden motive</span><span>${r.motive} / 10</span><span>Rapport at the end</span><span>${r.rapport} / 10</span><span>Negotiation craft</span><span>${r.craftTotal} / 30</span><span class="sub2">Creativity · Curiosity · Persuasion</span><span class="sub2">${r.craft ? r.craft.creativity + " · " + r.craft.curiosity + " · " + r.craft.persuasion : ""}</span><span>Hints used (${G.used.length})</span><span>−${r.hintPenalty}</span></div></div>
+    <div class="card"><h3>Coach: what worked</h3><ul>${(c.worked || []).map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>Coach: what backfired</h3>${esc(c.backfired || "")}</div>
+    <div class="card"><h3>Coach: try next time</h3>${esc(c.next || "")}</div>
+    <div class="rbtns"><button class="btn ok" id="again">Another seller</button><button class="btn" id="retry">Rematch</button></div></div>`;
+  $("#again").onclick = home; $("#retry").onclick = () => start(sc.id);
+  window.scrollTo(0, 0);
+}
+home();
+}
+</script>
+</body>
+</html>
