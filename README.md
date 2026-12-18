@@ -17,15 +17,15 @@ A text haggling game. The player picks a scene (car dealer, wedding photographer
 | Scene data | `lib/scenes.js` | Personas, floors and hint cards. Stays on the server, so players cannot see the floor. |
 | UI | `public/index.html` | Mobile-first single page. |
 
-## Deploy to Vercel (about 5 minutes)
+## Deploy to Vercel (about 5 minutes, free)
 
-1. Push this folder to a GitHub repo (this also covers the GitHub push for Milestone 3).
-2. Go to vercel.com, click **Add New > Project**, import the repo, leave all settings as default, and click **Deploy**.
-3. In the project, open **Settings > Environment Variables** and add `ANTHROPIC_API_KEY` with your Anthropic API key (get one at console.anthropic.com). Apply to Production, Preview and Development.
-4. Go to **Deployments**, open the latest one, click the three dots and choose **Redeploy** so the key takes effect.
-5. Open the live link on your phone and play one full round.
+1. Get a free Gemini API key: go to aistudio.google.com, sign in with Google, click **Get API key**, then **Create API key**, and copy it.
+2. Push this folder to a GitHub repo.
+3. In Vercel, click **Add New > Project**, import the repo, and leave the settings as they are.
+4. Open **Environment Variables** on that same screen. Add the name `GEMINI_API_KEY` and paste your key as the value.
+5. Click **Deploy**. Open the live link on your phone and play one round.
 
-Never commit your API key. `.env` files are already in `.gitignore`.
+The game uses Google's `gemini-2.5-flash` on the free tier. Free use has per-minute and per-day limits, so testers should not all play at the same second. To use Claude instead, set `ANTHROPIC_API_KEY` and leave `GEMINI_API_KEY` empty. Never commit your API key: `.env` files are already in `.gitignore`.
 
 ## Run locally without a key (mock mode)
 
@@ -33,7 +33,9 @@ Never commit your API key. `.env` files are already in `.gitignore`.
 
 ## Optional settings
 
-`GAME_SECRET`: any long random text, used to seal the hidden price. If you skip it, the API key is used instead.
+`GEMINI_MODEL`: another Gemini model ID, if Google changes the free models.
+
+`GAME_SECRET`: any long random text, used to seal the hidden price. If you skip it, the AI key is used instead.
 
 `SELLER_MODEL` (default `claude-haiku-5-5`) and `COACH_MODEL` (default `claude-sonnet-5-5`).
 
